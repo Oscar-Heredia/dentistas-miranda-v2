@@ -1,0 +1,155 @@
+---
+import "@fontsource-variable/onest";
+import "../styles/global.css";
+import { business, faq, hours, services } from "../data/site";
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  schemaType?: "Dentist" | "WebPage";
+}
+
+const { title, description, noindex = false, schemaType = "Dentist" } = Astro.props;
+
+// Una sola fuente de verdad para la URL: Astro.site, resuelta en
+// astro.config.mjs. Duplicar la lectura de PUBLIC_SITE_URL aquí es lo que en la
+// versión anterior dejó canonicals apuntando a localhost en producción.
+const siteBase = Astro.site ?? new URL("http://localhost:4321");
+const canonical = new URL(Astro.url.pathname, siteBase).toString();
+const socialImage = new URL("/images/consultorio-dental-1200.webp", siteBase).toString();
+
+const answeredFaq = faq.filter((item) => item.answer !== null);
+
+const dentistSchema = {
+  "@context": "https://schema.org",
+  "@type": schemaType,
+  "@id": `${new URL("/", siteBase).toString()}#consultorio`,
+  name: business.name,
+  alternateName: business.legacyName,
+  url: new URL("/", siteBase).toString(),
+  ...(schemaType === "Dentist"
+    ? {
+        telephone: "+523123148414",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: business.address.street,
+          addressLocality: business.address.locality,
+          addressRegion: business.address.region,
+          postalCode: business.address.postalCode,
+          addressCountry: business.address.country,
+        },
+        areaServed: business.city,
+        hasMap: business.maps,
+        sameAs: [business.facebook],
+        image: socialImage,
+        // openingHours se omite a propósito mientras hours.confirmed sea false.
+        // Un horario incorrecto en búsqueda local hace más daño que su ausencia:
+        // manda gente a una puerta cerrada.
+        ...(hours.confirmed ? { openingHours: hours.schedule.map((h) => h.time) } : {}),
+        availableService: services.map((service) => ({
+          "@type": "MedicalProcedure",
+          name: service.title,
+          description: service.description,
+        })),
+      }
+    : {}),
+};
+
+// Solo se declaran como FAQ las preguntas que tienen respuesta confirmada.
+const faqSchema =
+  answeredFaq.length > 0
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: answeredFaq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      }
+    : null;
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#fbfaf8" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(dentistSchema)} />
+    {faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="header">
+      <div class="wrap header__inner">
+        <a class="brand" href="/">
+          <span class="brand__mark" aria-hidden="true">DM</span>
+          <span>{business.name}</span>
+        </a>
+        <nav aria-label="Navegación principal">
+          <a href="/#servicios">Servicios</a>
+          <a href="/#sintomas">Síntomas ATM</a>
+          <a href="/#primera-visita">Primera visita</a>
+          <a href="/#ubicacion">Ubicación</a>
+        </nav>
+        <a class="btn btn--primary" href={business.whatsapp.href} target="_blank" rel="noopener">
+          Agendar por WhatsApp
+        </a>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer__top">
+          <div>
+            <strong>{business.name}</strong><br />
+            {business.address.display}
+          </div>
+          <div>
+            Teléfono: <a href={business.phone.href}>{business.phone.display}</a><br />
+            WhatsApp: <a href={business.whatsapp.href} target="_blank" rel="noopener">{business.whatsapp.display}</a>
+          </div>
+          <div>
+            <a href={business.facebook} target="_blank" rel="noopener">Facebook</a><br />
+            <a href="/privacidad">Aviso de privacidad</a>
+          </div>
+        </div>
+        <div class="footer__bottom">
+          <span>© {new Date().getFullYear()} {business.name}</span>
+          <span>{business.city}</span>
+        </div>
+        <p class="footer__source">
+          La información de servicios y trayectoria procede de fuentes públicas del
+          consultorio y de una nota publicada en 2020. Su vigencia debe confirmarse
+          con el consultorio. El contenido de este sitio es informativo y no
+          sustituye una valoración profesional.
+        </p>
+      </div>
+    </footer>
+
+    <!-- El canal real de este consultorio es WhatsApp y el teléfono, y la
+         mayoría de visitas llegan desde móvil: ambos van fijos al pulgar. -->
+    <div class="action-bar">
+      <a class="btn btn--primary" href={business.whatsapp.href} target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn btn--ghost" href={business.phone.href}>Llamar</a>
+    </div>
+  </body>
+</html>

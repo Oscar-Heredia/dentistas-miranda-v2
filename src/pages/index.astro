@@ -1,0 +1,225 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { atmSymptoms, business, faq, firstVisit, hours, services } from "../data/site";
+
+const answeredFaq = faq.filter((item) => item.answer !== null);
+const pendingFaq = faq.filter((item) => item.answer === null);
+---
+
+<BaseLayout
+  title="Dentistas Miranda | Dentista en Colima — ortodoncia y ATM"
+  description="Consultorio dental en el centro de Colima: ortodoncia, odontología general, rehabilitación oral y valoración de molestias de la articulación temporomandibular. Agenda por WhatsApp."
+>
+  <main id="contenido">
+    <!-- HERO — la cita y los datos de contacto entran en la primera pantalla -->
+    <section class="hero">
+      <div class="wrap hero__grid">
+        <div>
+          <p class="eyebrow">Consultorio dental en Colima</p>
+          <h1>Que te expliquen qué tienes antes de tratarte.</h1>
+          <p class="lede">
+            Ortodoncia, odontología general, rehabilitación oral y valoración de
+            molestias de mandíbula. Cada tratamiento empieza por entender el caso.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href={business.whatsapp.href} target="_blank" rel="noopener">
+              Agendar por WhatsApp
+            </a>
+            <a class="btn btn--ghost" href={business.phone.href}>
+              Llamar al {business.phone.display}
+            </a>
+          </div>
+
+          <dl class="hero__facts">
+            <div class="fact">
+              <dt>Dónde</dt>
+              <dd>
+                <a href={business.maps} target="_blank" rel="noopener">
+                  {business.address.street}, {business.address.neighborhood}
+                </a>
+              </dd>
+            </div>
+            <div class="fact">
+              <dt>Horarios</dt>
+              <dd class="fact__note">
+                {hours.confirmed ? hours.schedule[0].time : hours.fallback}
+              </dd>
+            </div>
+            <div class="fact">
+              <dt>Teléfono</dt>
+              <dd><a href={business.phone.href}>{business.phone.display}</a></dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="hero__media">
+          <img
+            src="/images/consultorio-dental-1400.webp"
+            srcset="/images/consultorio-dental-720.webp 720w, /images/consultorio-dental-1200.webp 1200w, /images/consultorio-dental-1400.webp 1400w"
+            sizes="(max-width: 860px) 92vw, 46vw"
+            alt="Consultorio dental con sillón, lámpara y equipo de rayos X junto a una ventana con luz natural"
+            width="1400"
+            height="1190"
+            fetchpriority="high"
+          />
+          <figcaption class="media-note">Fotografía ilustrativa</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SERVICIOS -->
+    <section class="section section--tint" id="servicios" aria-labelledby="servicios-titulo">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Servicios</p>
+          <h2 id="servicios-titulo">Lo que se atiende en el consultorio</h2>
+          <p class="lede">
+            Desde una limpieza hasta un plan de ortodoncia. Todo comienza con una
+            valoración, sin comprometerte a un tratamiento.
+          </p>
+        </div>
+        <div class="services">
+          {services.map((service) => (
+            <article class="service">
+              <h3>{service.title}</h3>
+              <p>{service.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- SÍNTOMAS ATM — el diferenciador real del consultorio -->
+    <section class="section" id="sintomas" aria-labelledby="sintomas-titulo">
+      <div class="wrap atm__grid">
+        <div>
+          <p class="eyebrow">Articulación temporomandibular</p>
+          <h2 id="sintomas-titulo">¿Te pasa alguna de estas cosas?</h2>
+          <p class="lede" style="margin-top:16px">
+            Muchas molestias de cabeza, cuello o mandíbula tienen que ver con cómo
+            cierra tu mordida. Si te identificas con varias, vale la pena revisarlo.
+          </p>
+          <p class="disclaimer">
+            Esta lista es orientación general y no sustituye una valoración
+            profesional. Solo una revisión puede determinar qué te ocurre.
+          </p>
+        </div>
+        <ul class="symptoms">
+          {atmSymptoms.map((symptom) => <li>{symptom}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <!-- PRIMERA VISITA — quita fricción antes de pedir cita -->
+    <section class="section section--tint" id="primera-visita" aria-labelledby="visita-titulo">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Tu primera cita</p>
+          <h2 id="visita-titulo">Qué pasa cuando llegas</h2>
+          <p class="lede">
+            Para que sepas a qué atenerte antes de tomar el teléfono.
+          </p>
+        </div>
+        <ol class="steps">
+          {firstVisit.map((item) => (
+            <li>
+              <div>
+                <h3>{item.step}</h3>
+                <p>{item.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- PREGUNTAS FRECUENTES -->
+    {answeredFaq.length > 0 && (
+      <section class="section" id="preguntas" aria-labelledby="faq-titulo">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Preguntas frecuentes</p>
+            <h2 id="faq-titulo">Antes de que preguntes</h2>
+          </div>
+          <div class="faq">
+            {answeredFaq.map((item) => (
+              <details>
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </div>
+          {/* Las preguntas sin respuesta confirmada no se renderizan. Aparecerán
+              solas en cuanto el consultorio las complete en src/data/site.ts. */}
+          {pendingFaq.length > 0 && (
+            <p style="margin-top:20px;color:var(--muted);font-size:0.92rem">
+              ¿Tienes otra duda? Escríbenos por WhatsApp y te respondemos.
+            </p>
+          )}
+        </div>
+      </section>
+    )}
+
+    <!-- UBICACIÓN -->
+    <section class="section section--tint" id="ubicacion" aria-labelledby="ubicacion-titulo">
+      <div class="wrap visit__grid">
+        <div class="visit__panel">
+          <p class="eyebrow">Dónde estamos</p>
+          <h2 id="ubicacion-titulo" style="margin:12px 0 22px">Cómo llegar</h2>
+          <address>
+            {business.address.street}<br />
+            {business.address.neighborhood}<br />
+            {business.address.postalCode} {business.address.locality}, {business.address.region}
+          </address>
+
+          <dl class="hours">
+            {hours.schedule.map((row) => (
+              <div class="hours__row">
+                <dt>{row.days}</dt>
+                <dd>{hours.confirmed ? row.time : "—"}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {!hours.confirmed && <p class="hours__pending">{hours.fallback}</p>}
+
+          <a class="btn btn--primary btn--block" style="margin-top:26px" href={business.maps} target="_blank" rel="noopener">
+            Abrir en Google Maps
+          </a>
+        </div>
+
+        <figure class="visit__media">
+          <img
+            src="/images/diagnostico-dental-1200.webp"
+            srcset="/images/diagnostico-dental-720.webp 720w, /images/diagnostico-dental-1200.webp 1200w"
+            sizes="(max-width: 860px) 92vw, 46vw"
+            alt="Profesional revisando una tomografía dental tridimensional sobre un negatoscopio"
+            width="1200"
+            height="800"
+            loading="lazy"
+          />
+          <figcaption class="media-note">Fotografía ilustrativa</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- CIERRE -->
+    <section class="closing" aria-labelledby="cierre-titulo">
+      <div class="wrap">
+        <h2 id="cierre-titulo">Agenda tu valoración</h2>
+        <p>
+          Cuéntanos qué te molesta y buscamos el horario que te acomode. Si prefieres
+          hablar, también puedes llamar al consultorio.
+        </p>
+        <div class="closing__actions">
+          <a class="btn btn--primary" href={business.whatsapp.href} target="_blank" rel="noopener">
+            Escribir por WhatsApp
+          </a>
+          <a class="btn btn--ghost" href={business.phone.href}>
+            Llamar al {business.phone.display}
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

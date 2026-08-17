@@ -1,0 +1,55 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { business } from "../data/site";
+---
+
+<BaseLayout
+  title="Aviso de privacidad | Dentistas Miranda"
+  description="Aviso de privacidad de Dentistas Miranda, consultorio dental en Colima."
+  schemaType="WebPage"
+  noindex={true}
+>
+  <main id="contenido" class="section">
+    <div class="wrap" style="max-width:70ch">
+      <p class="eyebrow">Legal</p>
+      <h1 style="margin:12px 0 24px">Aviso de privacidad</h1>
+
+      <p class="lede" style="margin-bottom:28px">
+        Responsable del tratamiento de datos: {business.responsibleParty},
+        con domicilio en {business.address.display}.
+      </p>
+
+      <h2 style="margin-bottom:12px">Qué datos se recaban</h2>
+      <p style="color:var(--muted);margin-bottom:28px">
+        Este sitio es informativo y no cuenta con formularios ni almacena datos
+        de quienes lo visitan. Si decides escribir por WhatsApp o llamar por
+        teléfono, los datos que compartas por esos medios se usan únicamente
+        para atender tu solicitud de cita y quedan sujetos a las políticas del
+        proveedor del servicio de mensajería.
+      </p>
+
+      <h2 style="margin-bottom:12px">Información clínica</h2>
+      <p style="color:var(--muted);margin-bottom:28px">
+        No compartas diagnósticos, estudios ni antecedentes médicos por
+        mensajería. Esa información se trata durante la consulta, en el
+        consultorio.
+      </p>
+
+      <h2 style="margin-bottom:12px">Ejercicio de derechos</h2>
+      <p style="color:var(--muted);margin-bottom:28px">
+        Para solicitar el acceso, rectificación, cancelación u oposición al
+        tratamiento de tus datos, comunícate al
+        <a href={business.phone.href}>{business.phone.display}</a>.
+      </p>
+
+      <p style="color:var(--muted);font-size:0.9rem">
+        <!-- PENDIENTE: el consultorio debe revisar y completar este aviso con
+             su asesoría legal antes de una publicación comercial. -->
+        Este texto es una base y debe revisarse con asesoría legal antes de
+        publicarse de forma definitiva.
+      </p>
+
+      <p style="margin-top:36px"><a href="/">Volver al inicio</a></p>
+    </div>
+  </main>
+</BaseLayout>
